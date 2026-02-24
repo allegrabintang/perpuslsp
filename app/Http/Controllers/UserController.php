@@ -81,14 +81,22 @@ class UserController extends Controller
     }
 
     public function destroy(User $user)
-    {
-        if ($user->id == User::user()->id) {
-            abort(403,'');
-        }
-
-        $user->delete();
-
-        return redirect()->route('users.index')
-            ->with('success', 'User berhasil dihapus');
+{
+    if ($user->id == Auth::id()) {
+        abort(403, 'Tidak bisa menghapus akun sendiri');
     }
+
+    $stillBorrowing = $user->transactions()
+        ->where('status', 'borrowed')
+        ->exists();
+
+    if ($stillBorrowing) {
+        return back()->with('error', 'User tidak bisa dihapus karena masih meminjam buku.');
+    }
+
+    $user->delete();
+
+    return redirect()->route('users.index')
+        ->with('success', 'User berhasil dihapus.');
+}
 }

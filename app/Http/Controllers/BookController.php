@@ -78,9 +78,17 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
-        $book->delete();
+        $isBorrowed = $book->transactions()
+        ->where('status', 'borrowed')
+        ->exists();
 
-        return redirect()->route('books.index')
-            ->with('success', 'Book berhasil dihapus');
+    if ($isBorrowed) {
+        return back()->with('error', 'Buku tidak bisa dihapus karena sedang dipinjam.');
+    }
+
+    $book->delete();
+
+    return redirect()->route('books.index')
+        ->with('success', 'Buku berhasil dihapus.');
     }
 }
